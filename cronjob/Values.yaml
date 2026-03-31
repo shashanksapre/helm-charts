@@ -1,0 +1,91 @@
+# Default values for a generic cronjob.
+# Override these per-service with: helm install my-cronjob ../helm-charts/cronjob -f helm-values.yaml
+
+# Cron schedule expression (required)
+# Examples:
+#   "0 2 * * *"    — every day at 2am
+#   "*/15 * * * *" — every 15 minutes
+#   "0 9 * * 1"    — every Monday at 9am
+schedule: "0 * * * *"
+
+# Deadline in seconds for starting the job if it misses its scheduled time
+startingDeadlineSeconds: 60
+
+# What to do if a new job run is triggered while a previous one is still running
+# Allow | Forbid | Replace
+concurrencyPolicy: Forbid
+
+# How many completed/failed job pods to keep for log inspection
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+
+# Number of retries before marking the job as failed
+backoffLimit: 2
+
+# Max time in seconds the job is allowed to run before being killed
+activeDeadlineSeconds: 3600
+
+image:
+  repository: ""
+  tag: "" # defaults to .Chart.AppVersion if empty
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+resources: {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 256Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Environment variables passed directly to the container
+env: []
+  # - name: TARGET_BUCKET
+  #   value: my-s3-bucket
+  # - name: SECRET
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: my-secret
+  #       key: value
+
+# envFrom lets you load entire ConfigMaps or Secrets as env vars
+envFrom: []
+  # - configMapRef:
+  #     name: my-config
+  # - secretRef:
+  #     name: my-secret
+
+volumeMounts: []
+  # - name: config
+  #   mountPath: /etc/config
+  #   readOnly: true
+
+volumes: []
+  # - name: config
+  #   configMap:
+  #     name: my-config
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

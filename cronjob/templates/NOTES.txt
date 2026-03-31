@@ -1,0 +1,16 @@
+CronJob {{ include "app.fullname" . }} deployed successfully.
+
+Schedule: {{ .Values.schedule }}
+
+To view upcoming and past runs:
+
+  kubectl get jobs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "app.name" . }}"
+
+To view logs from the most recent run:
+
+  kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "app.name" . }}" --tail=100
+
+To trigger a manual run immediately:
+
+  kubectl create job --namespace {{ .Release.Namespace }} {{ include "app.fullname" . }}-manual \
+    --from=cronjob/{{ include "app.fullname" . }}
