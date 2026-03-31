@@ -1,0 +1,11 @@
+apiVersion: v2
+
+name: app
+
+description: A generic Helm chart for one-off tasks (database migrations, seed scripts, data backups, etc.)
+
+type: application
+
+version: 0.0.1
+
+appVersion: 0.0.1

@@ -1,0 +1,16 @@
+Job {{ include "app.fullname" . }} deployed successfully.
+
+To check the status of the job:
+
+  kubectl get job --namespace {{ .Release.Namespace }} {{ include "app.fullname" . }}
+
+To tail logs:
+
+  kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "app.name" . }}" --tail=100
+
+To wait for the job to complete before proceeding in a script:
+
+  kubectl wait job/{{ include "app.fullname" . }} \
+    --namespace {{ .Release.Namespace }} \
+    --for=condition=complete \
+    --timeout=300s

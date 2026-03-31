@@ -1,0 +1,84 @@
+# Default values for a generic one-off job.
+# Override these per-service with: helm install my-job ../helm-charts/job -f helm-values.yaml
+
+image:
+  repository: ""
+  tag: "" # defaults to .Chart.AppVersion if empty
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# Number of retries before marking the job as failed
+backoffLimit: 0
+
+# Max time in seconds the job is allowed to run before being killed
+activeDeadlineSeconds: 1800
+
+# How many completed/failed job pods to keep for log inspection
+ttlSecondsAfterFinished: 300
+
+# The command to run inside the container.
+# If not set, the image's default CMD is used.
+command: []
+  # - sh
+  # - -c
+  # - npm run migrate
+
+args: []
+  # - --verbose
+
+resources: {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 256Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Environment variables passed directly to the container
+env: []
+  # - name: DATABASE_URL
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: my-secret
+  #       key: database-url
+
+# envFrom lets you load entire ConfigMaps or Secrets as env vars
+envFrom: []
+  # - configMapRef:
+  #     name: my-config
+  # - secretRef:
+  #     name: my-secret
+
+volumeMounts: []
+  # - name: config
+  #   mountPath: /etc/config
+  #   readOnly: true
+
+volumes: []
+  # - name: config
+  #   configMap:
+  #     name: my-config
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
