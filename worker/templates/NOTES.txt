@@ -1,0 +1,10 @@
+Worker {{ include "app.fullname" . }} deployed successfully.
+
+This is a background worker — it has no Service or Ingress.
+To verify it is running:
+
+  kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "app.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+To tail logs:
+
+  kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "app.name" . }}" --follow

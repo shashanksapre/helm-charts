@@ -1,0 +1,102 @@
+# Default values for a generic background worker.
+# Override these per-service with: helm install my-worker ../helm-charts/worker -f helm-values.yaml
+
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: "" # defaults to .Chart.AppVersion if empty
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+  # sidecar.istio.io/inject: "true"
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+  # readOnlyRootFilesystem: true
+
+# Liveness probe — restarts the container if the worker process dies
+# Use an exec probe since workers don't expose HTTP
+livenessProbe:
+  enabled: false
+  exec:
+    command: ["sh", "-c", "pgrep -f my-worker"]
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  failureThreshold: 3
+
+resources: {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 256Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Horizontal Pod Autoscaler
+# Note: for workers, scaling is often better driven by queue depth
+# via KEDA (https://keda.sh) rather than CPU/memory
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Pod Disruption Budget — ensures at least N workers stay up during disruptions
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+  # maxUnavailable: 1
+
+# Environment variables passed directly to the container
+env: []
+  # - name: QUEUE_URL
+  #   value: https://sqs.eu-west-1.amazonaws.com/123456789/my-queue
+  # - name: SECRET
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: my-secret
+  #       key: value
+
+# envFrom lets you load entire ConfigMaps or Secrets as env vars
+envFrom: []
+  # - configMapRef:
+  #     name: my-config
+  # - secretRef:
+  #     name: my-secret
+
+initContainers: []
+  # - name: wait-for-db
+  #   image: busybox
+  #   command: ["sh", "-c", "until nc -z my-db 5432; do sleep 2; done"]
+
+volumeMounts: []
+  # - name: config
+  #   mountPath: /etc/config
+  #   readOnly: true
+
+volumes: []
+  # - name: config
+  #   configMap:
+  #     name: my-config
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
