@@ -67,9 +67,9 @@ version: {{ .Chart.AppVersion | quote }}
 Service account name to use.
 */}}
 {{- define "app.serviceAccountName" -}}
-{{- if .Values.serviceAccount.create -}}
+{{- if and .Values.serviceAccount .Values.serviceAccount.create -}}
 {{- default (include "app.fullname" .) .Values.serviceAccount.name -}}
 {{- else -}}
-{{- default "default" .Values.serviceAccount.name -}}
+{{- default "default" ((.Values.serviceAccount).name) -}}
 {{- end -}}
 {{- end -}}
