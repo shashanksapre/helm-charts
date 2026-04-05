@@ -15,5 +15,5 @@ spec:
       args:
         - '--spider'
         - '--timeout=5'
-        - 'http://{{ include "app.fullname" . }}:{{ .Values.service.port }}{{ .Values.livenessProbe.httpGet.path }}'
+        - 'http://{{ include "app.fullname" . }}:{{ .Values.service.port }}{{ if .Values.livenessProbe.enabled }}{{ .Values.livenessProbe.httpGet.path }}{{ end }}'
   restartPolicy: Never
