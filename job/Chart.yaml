@@ -6,6 +6,6 @@ description: A generic Helm chart for one-off tasks (database migrations, seed s
 
 type: application
 
-version: 0.0.1
+version: 0.0.2
 
 appVersion: 0.0.1

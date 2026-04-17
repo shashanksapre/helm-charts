@@ -6,6 +6,6 @@ description: A generic Helm chart for background worker applications (queue cons
 
 type: application
 
-version: 0.0.1
+version: 0.0.2
 
 appVersion: 0.0.1
