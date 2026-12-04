@@ -18,6 +18,45 @@ A long-running application that serves HTTP traffic.
 helm install my-api ../helm-charts/web-service -f helm-values.yaml
 ```
 
+#### Istio AuthorizationPolicy (ambient mode)
+
+Set `authorizationPolicy.enabled: true`. How the policy is rendered depends on whether traffic to the service goes through a waypoint:
+
+| `waypoint.enabled` | Enforced by | Attached via                    | Allowed rule fields                                     |
+| ------------------ | ----------- | ------------------------------- | ------------------------------------------------------- |
+| `false`            | ztunnel     | `selector` (pod labels)         | L4 only: principals, namespaces, ipBlocks, ports        |
+| `true`             | waypoint    | `targetRefs` → the chart's `Service` | L4 + L7: methods, paths, hosts, requestPrincipals, `request.*` |
+
+Without a waypoint, L7 fields make `helm template` fail; ztunnel can't enforce them and would deny traffic. With a waypoint, the Service is labeled `istio.io/use-waypoint` (disable with `waypoint.labelService: false` if the namespace is already labeled). `waypoint.lockdown: true` adds a ztunnel policy so the pods only accept traffic from the waypoint's identity, which stops callers from bypassing the waypoint.
+
+```yaml
+# No waypoint — L4 only
+authorizationPolicy:
+  enabled: true
+  rules:
+    - from:
+        - source:
+            namespaces: ["frontend"]
+```
+
+```yaml
+# With waypoint — L7 rules
+authorizationPolicy:
+  enabled: true
+  rules:
+    - from:
+        - source:
+            namespaces: ["frontend"]
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/api/*"]
+  waypoint:
+    enabled: true
+    name: waypoint
+    lockdown: true
+```
+
 ---
 
 ### `worker`
