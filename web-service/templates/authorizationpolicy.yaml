@@ -12,7 +12,7 @@ Fail fast on L7 fields instead of rendering a policy that silently fails closed.
 */}}
 {{- if not $wp.enabled }}
 {{- $l7ops := list "methods" "notMethods" "paths" "notPaths" "hosts" "notHosts" }}
-{{- $l7src := list "requestPrincipals" "notRequestPrincipals" }}
+{{- $l7src := list "requestPrincipals" "notRequestPrincipals" "remoteIpBlocks" "notRemoteIpBlocks" }}
 {{- range $i, $rule := $rules }}
 {{- range $rule.to }}
 {{- $op := .operation | default dict }}
