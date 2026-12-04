@@ -12,7 +12,7 @@ A long-running application that serves HTTP traffic.
 
 **Use this for:** REST APIs, GraphQL servers, Next.js apps, gRPC services, any app that binds to a port and receives requests.
 
-**Kubernetes resources:** `Deployment`, `Service`, `Ingress`, `ServiceAccount`, `HPA`, `PDB`
+**Kubernetes resources:** `Deployment`, `Service`, `Ingress`, `ServiceAccount`, `HPA`, `PDB`, `AuthorizationPolicy` (Istio, optional)
 
 ```bash
 helm install my-api ../helm-charts/web-service -f helm-values.yaml

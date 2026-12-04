@@ -91,6 +91,26 @@ podDisruptionBudget:
   minAvailable: 1
   # maxUnavailable: 1
 
+# Istio AuthorizationPolicy — requires the Istio sidecar (see podAnnotations)
+# NOTE: an ALLOW policy with no rules denies ALL traffic to the pods.
+authorizationPolicy:
+  enabled: false
+  action: ALLOW # ALLOW | DENY | AUDIT | CUSTOM
+  # provider: # only used when action: CUSTOM
+  #   name: my-ext-authz
+  rules: []
+    # - from:
+    #     - source:
+    #         principals: ["cluster.local/ns/frontend/sa/frontend"]
+    #         namespaces: ["frontend"]
+    #   to:
+    #     - operation:
+    #         methods: ["GET", "POST"]
+    #         paths: ["/api/*"]
+    # - to: # allow health checks from anywhere
+    #     - operation:
+    #         paths: ["/healthz"]
+
 # Environment variables passed directly to the container
 env: []
   # - name: NODE_ENV

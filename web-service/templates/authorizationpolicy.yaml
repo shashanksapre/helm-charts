@@ -1,0 +1,22 @@
+{{- if and .Values.authorizationPolicy .Values.authorizationPolicy.enabled }}
+{{- $action := .Values.authorizationPolicy.action | default "ALLOW" }}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ include "app.fullname" . }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "app.selectorLabels" . | nindent 6 }}
+  action: {{ $action }}
+  {{- if and (eq $action "CUSTOM") .Values.authorizationPolicy.provider }}
+  provider:
+    {{- toYaml .Values.authorizationPolicy.provider | nindent 4 }}
+  {{- end }}
+  {{- with .Values.authorizationPolicy.rules }}
+  rules:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}
