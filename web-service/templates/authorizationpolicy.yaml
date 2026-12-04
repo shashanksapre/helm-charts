@@ -2,6 +2,9 @@
 {{- $ap := .Values.authorizationPolicy }}
 {{- $wp := $ap.waypoint | default dict }}
 {{- $action := $ap.action | default "ALLOW" }}
+{{- if and (not $wp.enabled) (not (has $action (list "ALLOW" "DENY"))) }}
+{{- fail "authorizationPolicy.action must be ALLOW or DENY without a waypoint; enable authorizationPolicy.waypoint.enabled for AUDIT or CUSTOM" }}
+{{- end }}
 {{- $rules := $ap.rules | default list }}
 {{- /*
 Without a waypoint, ztunnel enforces the policy and only understands L4 attributes.
