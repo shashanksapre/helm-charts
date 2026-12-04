@@ -31,8 +31,8 @@ Fail fast on L7 fields instead of rendering a policy that silently fails closed.
 {{- end }}
 {{- end }}
 {{- range $rule.when }}
-{{- if hasPrefix "request." (.key | default "") }}
-{{- fail (printf "authorizationPolicy.rules[%d].when key %q is an L7 condition and needs a waypoint; set authorizationPolicy.waypoint.enabled=true" $i .key) }}
+{{- if or (hasPrefix "request." (.key | default "")) (hasPrefix "experimental." (.key | default "")) (has (.key | default "") (list "connection.sni" "remote.ip")) }}
+{{- fail (printf "authorizationPolicy.rules[%d].when key %q is not supported by ztunnel and needs a waypoint; set authorizationPolicy.waypoint.enabled=true" $i .key) }}
 {{- end }}
 {{- end }}
 {{- end }}
