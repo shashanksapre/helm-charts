@@ -1,41 +1,8 @@
 {{- if and .Values.authorizationPolicy .Values.authorizationPolicy.enabled }}
 {{- $ap := .Values.authorizationPolicy }}
-{{- $wp := $ap.waypoint | default dict }}
 {{- $action := $ap.action | default "ALLOW" }}
-{{- if and (not $wp.enabled) (not (has $action (list "ALLOW" "DENY"))) }}
-{{- fail "authorizationPolicy.action must be ALLOW or DENY without a waypoint; enable authorizationPolicy.waypoint.enabled for AUDIT or CUSTOM" }}
-{{- end }}
-{{- $rules := $ap.rules | default list }}
-{{- /*
-Without a waypoint, ztunnel enforces the policy and only understands L4 attributes.
-Fail fast on L7 fields instead of rendering a policy that silently fails closed.
-*/}}
-{{- if not $wp.enabled }}
-{{- $l7ops := list "methods" "notMethods" "paths" "notPaths" "hosts" "notHosts" }}
-{{- $l7src := list "requestPrincipals" "notRequestPrincipals" "remoteIpBlocks" "notRemoteIpBlocks" }}
-{{- range $i, $rule := $rules }}
-{{- range $rule.to }}
-{{- $op := .operation | default dict }}
-{{- range $k := $l7ops }}
-{{- if hasKey $op $k }}
-{{- fail (printf "authorizationPolicy.rules[%d].to.operation.%s is an L7 field and needs a waypoint; set authorizationPolicy.waypoint.enabled=true" $i $k) }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{- range $rule.from }}
-{{- $src := .source | default dict }}
-{{- range $k := $l7src }}
-{{- if hasKey $src $k }}
-{{- fail (printf "authorizationPolicy.rules[%d].from.source.%s is an L7 field and needs a waypoint; set authorizationPolicy.waypoint.enabled=true" $i $k) }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{- range $rule.when }}
-{{- if or (hasPrefix "request." (.key | default "")) (hasPrefix "experimental." (.key | default "")) (has (.key | default "") (list "connection.sni" "remote.ip")) }}
-{{- fail (printf "authorizationPolicy.rules[%d].when key %q is not supported by ztunnel and needs a waypoint; set authorizationPolicy.waypoint.enabled=true" $i .key) }}
-{{- end }}
-{{- end }}
-{{- end }}
+{{- if not (has $action (list "ALLOW" "DENY")) }}
+{{- fail "authorizationPolicy.action must be ALLOW or DENY (ztunnel does not support AUDIT or CUSTOM)" }}
 {{- end }}
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -44,67 +11,13 @@ metadata:
   labels:
     {{- include "app.labels" . | nindent 4 }}
 spec:
-  {{- if $wp.enabled }}
-  # Enforced by the waypoint for traffic addressed to this Service
-  targetRefs:
-    - kind: Service
-      group: ""
-      name: {{ include "app.fullname" . }}
-  {{- else }}
   # Enforced by ztunnel on this release's pods (L4 only)
   selector:
     matchLabels:
       {{- include "app.selectorLabels" . | nindent 6 }}
-  {{- end }}
   action: {{ $action }}
-  {{- if and (eq $action "CUSTOM") $ap.provider }}
-  provider:
-    {{- toYaml $ap.provider | nindent 4 }}
-  {{- end }}
-  {{- with $rules }}
+  {{- with $ap.rules }}
   rules:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-{{- if and $wp.enabled $wp.lockdown }}
-{{- $wpName := $wp.name | default "waypoint" }}
-{{- $wpNs := $wp.namespace | default .Release.Namespace }}
-{{- $wpSa := $wp.serviceAccount | default $wpName }}
-{{- $td := $wp.trustDomain | default "cluster.local" }}
----
-# ztunnel-level lockdown: pods only accept traffic that came through the waypoint
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: {{ printf "%s-waypoint-only" (include "app.fullname" .) }}
-  labels:
-    {{- include "app.labels" . | nindent 4 }}
-spec:
-  selector:
-    matchLabels:
-      {{- include "app.selectorLabels" . | nindent 6 }}
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals:
-              - {{ printf "%s/ns/%s/sa/%s" $td $wpNs $wpSa | quote }}
----
-# Deny direct access even when another ALLOW policy permits the caller.
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: {{ printf "%s-waypoint-deny" (include "app.fullname" .) }}
-  labels:
-    {{- include "app.labels" . | nindent 4 }}
-spec:
-  selector:
-    matchLabels:
-      {{- include "app.selectorLabels" . | nindent 6 }}
-  action: DENY
-  rules:
-    - from:
-        - source:
-            notPrincipals:
-              - {{ printf "%s/ns/%s/sa/%s" $td $wpNs $wpSa | quote }}
-{{- end }}
 {{- end }}

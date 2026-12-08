@@ -91,45 +91,26 @@ podDisruptionBudget:
   minAvailable: 1
   # maxUnavailable: 1
 
-# Istio AuthorizationPolicy (ambient mode)
+# Istio AuthorizationPolicy (ambient mode, enforced by ztunnel)
 #
-# Without a waypoint, ztunnel enforces the policy at L4. Only L4 fields are allowed:
-#   from.source.{principals,namespaces,ipBlocks}, to.operation.ports
-#   (L7 fields cause `helm template` to fail, because ztunnel can't enforce them)
-# With a waypoint, the policy attaches to this chart's Service and the waypoint
-# enforces it. L7 fields are also allowed: methods, paths, hosts, requestPrincipals, request.* conditions.
+# ztunnel enforces L4 only. Use only L4 fields:
+#   from.source.{principals,notPrincipals,namespaces,notNamespaces,ipBlocks,notIpBlocks}
+#   to.operation.{ports,notPorts}
+# Rules using L7 fields (methods, paths, hosts, requestPrincipals, request.* conditions)
+# can't be enforced by ztunnel and will deny matching traffic.
 #
 # NOTE: an ALLOW policy with no rules denies ALL traffic.
 authorizationPolicy:
   enabled: false
-  action: ALLOW # ALLOW | DENY | AUDIT | CUSTOM
-  # provider: # only used when action: CUSTOM
-  #   name: my-ext-authz
+  action: ALLOW # ALLOW | DENY
   rules: []
-    # L4 example (works with or without a waypoint):
     # - from:
     #     - source:
     #         principals: ["cluster.local/ns/frontend/sa/frontend"]
     #         namespaces: ["frontend"]
-    #
-    # L7 example (requires waypoint.enabled: true):
-    # - from:
-    #     - source:
-    #         namespaces: ["frontend"]
     #   to:
     #     - operation:
-    #         methods: ["GET", "POST"]
-    #         paths: ["/api/*"]
-  waypoint:
-    enabled: false # true → policy targets the Service (targetRefs) and is enforced by the waypoint
-    name: waypoint # waypoint Gateway name
-    namespace: "" # defaults to the release namespace
-    serviceAccount: "" # defaults to waypoint.name
-    trustDomain: cluster.local
-    labelService: true # add istio.io/use-waypoint to the Service (set false if the namespace is already labeled)
-    # Also render an L4 policy, enforced by ztunnel, that only admits traffic coming from the waypoint,
-    # so callers can't bypass the waypoint by hitting pod IPs directly.
-    lockdown: false
+    #         ports: ["8080"]
 
 # Environment variables passed directly to the container
 env: []
